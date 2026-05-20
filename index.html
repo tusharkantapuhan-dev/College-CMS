@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduTrack CMS | Student Management System</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN for Pie Chart -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-area">
+      <h2><i class="fas fa-graduation-cap"></i> EduTrack</h2>
+      <p>Professional CMS</p>
+    </div>
+    <nav class="nav-menu">
+      <div class="nav-item active" data-tab="dashboard">
+        <i class="fas fa-chart-pie"></i> <span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-tab="department">
+        <i class="fas fa-building"></i> <span>Department</span>
+      </div>
+      <div class="nav-item" data-tab="attendance">
+        <i class="fas fa-calendar-check"></i> <span>Attendance</span>
+      </div>
+      <div class="nav-item" data-tab="settings">
+        <i class="fas fa-sliders-h"></i> <span>Settings</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="admin-badge-side">
+        <i class="fas fa-user-cog"></i> Admin
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">
+        <h1>Dashboard</h1>
+        <p>Analytics & student insights</p>
+      </div>
+      <div class="admin-badge">
+        <i class="fas fa-user-shield"></i> <span>Admin Portal</span>
+      </div>
+    </header>
+
+    <div id="dashboardPanel" class="content-panel active-panel">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-title">Total Students</div><div class="stat-value" id="totalStudents">0</div><i class="fas fa-users stat-icon"></i></div>
+        <div class="stat-card"><div class="stat-title">Departments</div><div class="stat-value" id="totalDepts">0</div><i class="fas fa-school stat-icon"></i></div>
+        <div class="stat-card"><div class="stat-title">Avg Attendance</div><div class="stat-value" id="avgAttendance">0%</div><i class="fas fa-chart-line stat-icon"></i></div>
+        <div class="stat-card"><div class="stat-title">Present Today</div><div class="stat-value" id="presentToday">0</div><i class="fas fa-user-check stat-icon"></i></div>
+      </div>
+      <div class="dashboard-row">
+        <div class="chart-card">
+          <h3><i class="fas fa-chart-pie"></i> Students per Department</h3>
+          <canvas id="deptPieChart" width="400" height="300" style="max-height: 280px; width:100%"></canvas>
+        </div>
+        <div class="recent-card">
+          <h3><i class="fas fa-table-list"></i> Recent Students</h3>
+          <div class="data-table compact">
+            <table>
+              <thead><tr><th>Name</th><th>Department</th><th>Attendance %</th></tr></thead>
+              <tbody id="dashboardStudentList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="departmentPanel" class="content-panel">
+      <div class="panel-header">
+        <button class="btn-primary" id="addDeptBtn"><i class="fas fa-plus-circle"></i> Add Department</button>
+      </div>
+      <div class="data-table">
+        <table>
+          <thead><tr><th>Dept ID</th><th>Department Name</th><th>Head</th><th>Students</th><th>Actions</th></tr></thead>
+          <tbody id="deptTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="attendancePanel" class="content-panel">
+      <div class="attendance-controls">
+        <select id="attendanceDeptFilter" class="filter-select"></select>
+        <button id="markAttendanceBtn" class="btn-success"><i class="fas fa-calendar-plus"></i> Mark All Present (Today)</button>
+        <button id="bulkAbsentBtn" class="btn-warning"><i class="fas fa-user-slash"></i> Mark Bulk Absent</button>
+      </div>
+      <div class="data-table">
+        <table>
+          <thead><tr><th>ID</th><th>Student Name</th><th>Department</th><th>Attendance %</th><th>Days Present/Total</th><th>Action</th></tr></thead>
+          <tbody id="attendanceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="settingsPanel" class="content-panel">
+      <div class="settings-card">
+        <h3><i class="fas fa-cog"></i> System Preferences</h3>
+        <div class="toggle-item"><span class="toggle-label">Email Notifications</span><label class="toggle-switch"><input type="checkbox" id="emailNotifToggle"><span class="slider"></span></label></div>
+        <div class="toggle-item"><span class="toggle-label">Dark Mode (Theme Preview)</span><label class="toggle-switch"><input type="checkbox" id="darkModeToggle"><span class="slider"></span></label></div>
+        <div class="toggle-item"><span class="toggle-label">Auto Backup Records</span><label class="toggle-switch"><input type="checkbox" id="autoBackupToggle"><span class="slider"></span></label></div>
+        <button id="resetDataBtn" class="btn-danger"><i class="fas fa-database"></i> Reset Demo Data</button>
+        <p class="settings-note"><i class="fas fa-info-circle"></i> Professional CMS: fully functional modules & pie chart analytics</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="studentModal" class="modal-overlay">
+  <div class="modal-container"><h3>Add New Student</h3><input type="text" id="studentName" placeholder="Full Name"><select id="studentDept"></select><div class="modal-buttons"><button id="closeModalBtn" class="btn-secondary">Cancel</button><button id="saveStudentBtn" class="btn-primary">Save Student</button></div></div>
+</div>
+<div id="deptModal" class="modal-overlay">
+  <div class="modal-container"><h3>Create Department</h3><input type="text" id="deptName" placeholder="Department Name"><input type="text" id="deptHead" placeholder="Head of Department"><div class="modal-buttons"><button id="closeDeptModalBtn" class="btn-secondary">Cancel</button><button id="saveDeptBtn" class="btn-primary">Create</button></div></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
